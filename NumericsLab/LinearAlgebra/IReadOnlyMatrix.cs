@@ -4,7 +4,7 @@
 
 using System.Numerics;
 
-namespace NumericsLab;
+namespace NumericsLab.LinearAlgebra;
 
 /// <summary>
 /// Represents a read-only matrix with numeric elements.

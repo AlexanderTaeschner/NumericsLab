@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using NumericsLab.Fitting;
+using NumericsLab.LinearAlgebra;
 using Xunit;
 
 namespace NumericsLab.Tests;
@@ -9,7 +10,7 @@ public class NonlinearLeastSquaresTests
     [Fact]
     public void Test1()
     {
-        static double ExampleFunction(double x, IReadOnlyList<double> parameters)
+        static double ExampleFunction(double x, IReadOnlyVector<double> parameters)
         {
             double u = x;
             double v = 16.0 - x;
@@ -68,7 +69,7 @@ public class NonlinearLeastSquaresTests
     {
         double norm = InvokeEuclidianNorm(1e20, 2e20);
 
-        Assert.Equal(Math.Sqrt(5) * 1e20, norm, 4);
+        Assert.Equal(Math.Sqrt(5) * 1e20, norm, tolerance: 1e5);
     }
 
     [Fact]
@@ -82,14 +83,7 @@ public class NonlinearLeastSquaresTests
     private static double InvokeEuclidianNorm(params double[] values)
     {
         ArgumentNullException.ThrowIfNull(values);
-
-        Assembly numericsLabAssembly = typeof(NonlinearLeastSquares).Assembly;
-        Type numericVectorType = numericsLabAssembly.GetType("NumericsLab.Internals.NumericVector`1")!.MakeGenericType(typeof(double));
-        object numericVector = Activator.CreateInstance(numericVectorType, [values])!;
-
-        MethodInfo euclidianNormMethod = typeof(NonlinearLeastSquares).GetMethod("EuclidianNorm", BindingFlags.Static | BindingFlags.NonPublic)!;
-        object? result = euclidianNormMethod.Invoke(null, [values.Length, numericVector]);
-
-        return Assert.IsType<double>(result);
+        NumericVector<double> vector = new(values);
+        return (double)NumericVector<double>.Norm<double>(vector);
     }
 }

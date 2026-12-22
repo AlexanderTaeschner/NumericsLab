@@ -3,6 +3,7 @@
 // </copyright>
 
 using NumericsLab.Internals;
+using NumericsLab.LinearAlgebra;
 
 namespace NumericsLab.Fitting;
 
@@ -11,19 +12,19 @@ namespace NumericsLab.Fitting;
 /// </summary>
 public sealed class FitResult
 {
-    private readonly double[,] _covarianceMatrix;
+    private readonly ReadOnlyNumericMatrix<double> _covarianceMatrix;
     private readonly double[] _parameterStandardDeviation;
 
-    internal FitResult(int info, NumericVector<double> x, NumericVector<double> fvec, NumericMatrix<double> fjac, NumericVector<int> ipvt)
+    internal FitResult(int info, FortranVector<double> x, FortranVector<double> fvec, FortranMatrix<double> fjac, FortranVector<int> ipvt)
     {
         Info = (FitResultStatus)info;
-        Parameters = x.AsReadOnlyList();
-        Residuals = fvec.AsReadOnlyList();
-        EuclidianNormOfResiduals = NonlinearLeastSquares.EuclidianNorm(fvec.Length, fvec);
+        Parameters = new ReadOnlyNumericVector<double>(x);
+        Residuals = new ReadOnlyNumericVector<double>(fvec);
+        EuclidianNormOfResiduals = NonlinearLeastSquares.EuclidianNorm(fvec.Dimensions, fvec);
         ChiSquared = EuclidianNormOfResiduals * EuclidianNormOfResiduals;
-        NumberOfDegreesOfFreedom = fvec.Length - x.Length;
+        NumberOfDegreesOfFreedom = fvec.Dimensions - x.Dimensions;
         EstimatedStandardDeviationOfFit = Math.Sqrt(ChiSquared / NumberOfDegreesOfFreedom);
-        _covarianceMatrix = CalculateCovarianceMatrix(x.Length, fjac, ipvt);
+        _covarianceMatrix = CalculateCovarianceMatrix(x.Dimensions, fjac, ipvt);
         _parameterStandardDeviation = CalculateParameterStandardDeviation(_covarianceMatrix);
     }
 
@@ -35,12 +36,12 @@ public sealed class FitResult
     /// <summary>
     /// Gets the fitted parameters resulting from the nonlinear least squares fitting operation.
     /// </summary>
-    public IReadOnlyList<double> Parameters { get; }
+    public IReadOnlyVector<double> Parameters { get; }
 
     /// <summary>
     /// Gets the residuals resulting from the nonlinear least squares fitting operation.
     /// </summary>
-    public IReadOnlyList<double> Residuals { get; }
+    public IReadOnlyVector<double> Residuals { get; }
 
     /// <summary>
     /// Gets the Euclidian norm of the residuals.
@@ -72,19 +73,11 @@ public sealed class FitResult
         if (errorScaled)
         {
             double scale = EstimatedStandardDeviationOfFit * EstimatedStandardDeviationOfFit;
-            double[,] scaledCovarianceMatrix = new double[_covarianceMatrix.GetLength(0), _covarianceMatrix.GetLength(1)];
-            for (int i = 0; i < _covarianceMatrix.GetLength(0); i++)
-            {
-                for (int j = 0; j < _covarianceMatrix.GetLength(1); j++)
-                {
-                    scaledCovarianceMatrix[i, j] = _covarianceMatrix[i, j] * scale;
-                }
-            }
-
-            return new ReadOnlyMatrix<double>(scaledCovarianceMatrix);
+            ReadOnlyNumericMatrix<double> scaledCovarianceMatrix = _covarianceMatrix * scale;
+            return scaledCovarianceMatrix;
         }
 
-        return new ReadOnlyMatrix<double>(_covarianceMatrix);
+        return _covarianceMatrix;
     }
 
     /// <summary>
@@ -109,9 +102,9 @@ public sealed class FitResult
         return _parameterStandardDeviation;
     }
 
-    private static double[,] CalculateCovarianceMatrix(int n, NumericMatrix<double> fjac, NumericVector<int> ipvt)
+    private static ReadOnlyNumericMatrix<double> CalculateCovarianceMatrix(int n, FortranMatrix<double> fjac, FortranVector<int> ipvt)
     {
-        double[,] covarianceMatrix = new double[n, n];
+        NumericMatrix<double> covarianceMatrix = new(n, n);
         Covariance(n, fjac, ipvt, MyMath.EpsilonSqrt);
         for (int i = 0; i < n; i++)
         {
@@ -124,10 +117,10 @@ public sealed class FitResult
         return covarianceMatrix;
     }
 
-    private static double[] CalculateParameterStandardDeviation(double[,] covarianceMatrix)
+    private static double[] CalculateParameterStandardDeviation(ReadOnlyNumericMatrix<double> covarianceMatrix)
     {
-        double[] parameterStandardDeviation = new double[covarianceMatrix.GetLength(0)];
-        for (int i = 0; i < covarianceMatrix.GetLength(0); i++)
+        double[] parameterStandardDeviation = new double[covarianceMatrix.NumberOfRows];
+        for (int i = 0; i < covarianceMatrix.NumberOfRows; i++)
         {
             parameterStandardDeviation[i] = Math.Sqrt(covarianceMatrix[i, i]);
         }
@@ -135,7 +128,7 @@ public sealed class FitResult
         return parameterStandardDeviation;
     }
 
-    private static void Covariance(int n, NumericMatrix<double> r, NumericVector<int> ipvt, double tol)
+    private static void Covariance(int n, FortranMatrix<double> r, FortranVector<int> ipvt, double tol)
     {
         // SUBROUTINE COVAR(N,R,LDR,IPVT,TOL,WA)
         // INTEGER N,LDR
@@ -212,7 +205,7 @@ public sealed class FitResult
         // DATA ONE,ZERO /1.0D0,0.0D0/
 
         // FORM THE INVERSE OF'R IN THE FULL UPPER TRIANGLE OF R.
-        NumericVector<double> wa = new(n);
+        FortranVector<double> wa = new(n);
         double tolr = tol * Math.Abs(r[1, 1]);
         int l = 0;
         for (int k = 1; k <= n; k++)

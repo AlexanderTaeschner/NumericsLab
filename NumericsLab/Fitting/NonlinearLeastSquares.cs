@@ -3,6 +3,7 @@
 // </copyright>
 
 using NumericsLab.Internals;
+using NumericsLab.LinearAlgebra;
 using System.Diagnostics.CodeAnalysis;
 
 namespace NumericsLab.Fitting;
@@ -13,7 +14,7 @@ namespace NumericsLab.Fitting;
 /// <param name="x">The independent variable.</param>
 /// <param name="parameters">The parameters of the model function.</param>
 /// <returns>The value of the model function at the given x with the specified parameters.</returns>
-public delegate double ModelFunction(double x, IReadOnlyList<double> parameters);
+public delegate double ModelFunction(double x, IReadOnlyVector<double> parameters);
 
 /// <summary>
 /// Provides methods for performing nonlinear least squares fitting using the Levenberg-Marquardt algorithm.
@@ -29,7 +30,7 @@ public static class NonlinearLeastSquares
     /// <param name="parameters">The parameters at which to evaluate the residuals.</param>
     /// <param name="functionValues">The computed function values.
     /// In case the function values vector is null at the time of the call, a new NumericVector will be created inside this function.</param>
-    private delegate void NLSFunction(NumericVector<double> parameters, [NotNull] ref NumericVector<double>? functionValues);
+    private delegate void NLSFunction(FortranVector<double> parameters, [NotNull] ref FortranVector<double>? functionValues);
 
     /// <summary>
     /// Fits the specified model function to the given data using the Levenberg-Marquardt algorithm.
@@ -42,22 +43,23 @@ public static class NonlinearLeastSquares
     /// <returns>The result of the fit.</returns>
     public static FitResult Fit(ModelFunction model, IReadOnlyList<double> xdata, IReadOnlyList<double> ydata, IReadOnlyList<double> initialParameters, double tolerance = MyMath.EpsilonSqrt)
     {
-        void ResidualFunction(NumericVector<double> parameters, [NotNull] ref NumericVector<double>? functionValues)
+        void ResidualFunction(FortranVector<double> parameters, [NotNull] ref FortranVector<double>? functionValues)
         {
-            functionValues ??= new NumericVector<double>(xdata.Count);
+            functionValues ??= new FortranVector<double>(xdata.Count);
+            ReadOnlyNumericVector<double> parameterValues = new(parameters);
 
             for (int i = 0; i < xdata.Count; i++)
             {
-                functionValues.SetArrayElement(i, ydata[i] - model(xdata[i], parameters.AsReadOnlyList()));
+                functionValues.SetArrayElement(i, ydata[i] - model(xdata[i], parameterValues));
             }
         }
 
-        NumericVector<double> x = new([.. initialParameters]); // initialize x with a copy of the initial parameters
-        int maxfev = 200 * (x.Length + 1);
+        FortranVector<double> x = new([.. initialParameters]); // initialize x with a copy of the initial parameters
+        int maxfev = 200 * (x.Dimensions + 1);
         return LevenbergMarquardt(ResidualFunction, x, ftol: tolerance, xtol: tolerance, gtol: 0.0, maxfev);
     }
 
-    internal static double EuclidianNorm(int n, INumericVector<double> x)
+    internal static double EuclidianNorm(int n, FortranVector<double> x)
     {
         // Based on the subroutine enorm from MINPACK (see https://netlib.org/minpack/), ported to C#
 
@@ -160,14 +162,14 @@ public static class NonlinearLeastSquares
 
     private static FitResult LevenbergMarquardt(
         NLSFunction function,
-        NumericVector<double> x,
+        FortranVector<double> x,
         double ftol,
         double xtol,
         double gtol,
         int maxfev,
         int mode = 1,
         double factor = 100.0,
-        NumericVector<double> diag = null!)
+        FortranVector<double> diag = null!)
     {
         // Based on the LMDIF subroutine from MINPACK (see https://netlib.org/minpack/), ported to C#
         /*
@@ -377,20 +379,20 @@ c     **********
 
         // evaluate the function at the starting point
         // and calculate its norm.
-        int n = x.Length;
-        NumericVector<double> fvec = null!;
+        int n = x.Dimensions;
+        FortranVector<double> fvec = null!;
         function(x, ref fvec);
-        int m = fvec.Length;
+        int m = fvec.Dimensions;
         nfev = 1;
-        NumericMatrix<double> fjac = new(m, n);
+        FortranMatrix<double> fjac = new(m, n);
         double fnorm = EuclidianNorm(m, fvec);
 
-        NumericVector<int> ipvt = new(n);
-        NumericVector<double> qtf = new(n);
-        NumericVector<double> wa1 = new(n);
-        NumericVector<double> wa2 = new(n);
-        NumericVector<double> wa3 = new(n);
-        NumericVector<double> wa4 = new(m);
+        FortranVector<int> ipvt = new(n);
+        FortranVector<double> qtf = new(n);
+        FortranVector<double> wa1 = new(n);
+        FortranVector<double> wa2 = new(n);
+        FortranVector<double> wa3 = new(n);
+        FortranVector<double> wa4 = new(m);
         diag ??= new(n);
 
         double xnorm = double.NaN;
@@ -681,16 +683,16 @@ c     **********
 
     private static void LevenbergMarquardtParameter(
         int n,
-        NumericMatrix<double> r,
-        NumericVector<int> ipvt,
-        NumericVector<double> diag,
-        NumericVector<double> qtb,
+        FortranMatrix<double> r,
+        FortranVector<int> ipvt,
+        FortranVector<double> diag,
+        FortranVector<double> qtb,
         double delta,
         ref double par,
-        NumericVector<double> x,
-        NumericVector<double> sdiag,
-        NumericVector<double> wa1,
-        NumericVector<double> wa2)
+        FortranVector<double> x,
+        FortranVector<double> sdiag,
+        FortranVector<double> wa1,
+        FortranVector<double> wa2)
     {
         // subroutine lmpar(n,r,ldr,ipvt,diag,qtb,delta,par,x,sdiag,wa1,
         // *                 wa2)
@@ -1005,13 +1007,13 @@ c     **********
 
     private static void QRSolve(
         int n,
-        NumericMatrix<double> r,
-        NumericVector<int> ipvt,
-        NumericVector<double> diag,
-        NumericVector<double> qtb,
-        NumericVector<double> x,
-        NumericVector<double> sdiag,
-        NumericVector<double> wa)
+        FortranMatrix<double> r,
+        FortranVector<int> ipvt,
+        FortranVector<double> diag,
+        FortranVector<double> qtb,
+        FortranVector<double> x,
+        FortranVector<double> sdiag,
+        FortranVector<double> wa)
     {
         // subroutine qrsolv(n,r,ldr,ipvt,diag,qtb,x,sdiag,wa)
         // integer n,ldr
@@ -1221,7 +1223,7 @@ c     **********
         }
     }
 
-    private static void ForwardDifferenceJacobian(NLSFunction function, NumericVector<double> x, NumericVector<double> fvec, ref NumericMatrix<double> fjac)
+    private static void ForwardDifferenceJacobian(NLSFunction function, FortranVector<double> x, FortranVector<double> fvec, ref FortranMatrix<double> fjac)
     {
         // Based on the subroutine fdjac2 from MINPACK (see https://netlib.org/minpack/), ported to C#
 
@@ -1241,9 +1243,9 @@ c     **********
 
         // argonne national laboratory. minpack project. march 1980.
         // burton s. garbow, kenneth e. hillstrom, jorge j. more
-        int n = x.Length;
-        int m = fvec.Length;
-        NumericVector<double> wa = new(m);
+        int n = x.Dimensions;
+        int m = fvec.Dimensions;
+        FortranVector<double> wa = new(m);
         for (int j = 1; j <= n; j++)
         {
             double temp = x[j];
@@ -1266,12 +1268,12 @@ c     **********
     private static void QRFactorization(
         int m,
         int n,
-        ref NumericMatrix<double> a,
+        ref FortranMatrix<double> a,
         bool pivot,
-        ref NumericVector<int> ipvt,
-        ref NumericVector<double> rdiag,
-        ref NumericVector<double> acnorm,
-        ref NumericVector<double> wa)
+        ref FortranVector<int> ipvt,
+        ref FortranVector<double> rdiag,
+        ref FortranVector<double> acnorm,
+        ref FortranVector<double> wa)
     {
         // subroutine qrfac(m,n,a,lda,pivot,ipvt,lipvt,rdiag,acnorm,wa)
         // integer m,n,lda,lipvt

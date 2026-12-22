@@ -2,6 +2,8 @@
 // Copyright (c) Alexander Täschner. All rights reserved.
 // </copyright>
 
+using System.Numerics.Tensors;
+
 namespace NumericsLab.Internals;
 
 internal static class MyMath
@@ -24,4 +26,25 @@ internal static class MyMath
     /// Value taken from float.h.
     /// </summary>
     public const double SmallestMagnitude = 2.2250738585072014e-308;
+
+    /// <summary>
+    /// Returns the absolute value of the first argument
+    /// times the sign of the second argument.
+    /// </summary>
+    /// <param name="value">The first argument.</param>
+    /// <param name="signArgument">The second argument.</param>
+    /// <returns>The absolute value of the first argument
+    /// times the sign of the second argument.</returns>
+    public static double Sign(double value, double signArgument) =>
+        signArgument >= 0.0 ?
+            (value >= 0.0 ? value : -value) :
+            (value >= 0.0 ? -value : value);
+
+    /// <summary>
+    /// Return the largest of the specified values.
+    /// </summary>
+    /// <param name="values">The values.</param>
+    /// <returns>The largest of the specified values.</returns>
+    public static double Max(params ReadOnlySpan<double> values)
+        => TensorPrimitives.Max(values);
 }
