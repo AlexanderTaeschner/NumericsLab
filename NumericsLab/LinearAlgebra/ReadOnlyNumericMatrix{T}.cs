@@ -49,9 +49,17 @@ public class ReadOnlyNumericMatrix<T> : NumericMatrixBase<T>
         Tensor<T> resultVector = new T[NumberOfRows];
         for (int i = 0; i < NumberOfRows; i++)
         {
-            resultVector[i] = Tensor.Dot<T>(_matrix.Slice(i..(i + 1), ..), a._vector);
+            Tensor<T> row = _matrix.Slice(i..(i + 1), ..);
+            resultVector[i] = Tensor.Dot<T>(row, a._vector);
         }
 
         return new ReadOnlyNumericVector<T>(resultVector);
+    }
+
+    internal ReadOnlyNumericMatrix<T> Clone()
+    {
+        Tensor<T> copy = Tensor.CreateFromShapeUninitialized<T>(_matrix.Lengths);
+        _matrix.CopyTo(copy);
+        return new(copy);
     }
 }

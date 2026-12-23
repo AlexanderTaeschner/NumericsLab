@@ -24,7 +24,7 @@ public class NumericMatrix<T> : ReadOnlyNumericMatrix<T>
     }
 
     private protected NumericMatrix(ReadOnlyNumericMatrix<T> matrixA)
-        : base(matrixA)
+        : base(matrixA.Clone())
     {
     }
 

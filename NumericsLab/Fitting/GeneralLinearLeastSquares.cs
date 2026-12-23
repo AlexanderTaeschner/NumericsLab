@@ -21,11 +21,6 @@ public class GeneralLinearLeastSquares
     private readonly ReadOnlyNumericVector<double> _parameterErrors;
 
     /// <summary>
-    /// Stores the calculated parameters.
-    /// </summary>
-    private readonly ReadOnlyNumericVector<double> _parameters;
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="GeneralLinearLeastSquares"/> class.
     /// This constructor solves the general linear least square problem which fits a set of data points (x_i, y_i)
     /// with standard deviations sigma_i to a linear combination of any M specified functions (basis functions) X_j(x):
@@ -109,7 +104,7 @@ public class GeneralLinearLeastSquares
             }
         }
 
-        _parameters = a;
+        Parameters = a;
         _parameterErrors = aerr;
         for (i = 0; i < numberOfParameters; i++)
         {
@@ -118,7 +113,7 @@ public class GeneralLinearLeastSquares
 
         CovarianceMatrix = cov;
 
-        ChiSquare = NumericVectorBase<double>.Norm(matrixA.MultiplyWith(a) - b);
+        ChiSquare = Math.Sqr(NumericVectorBase<double>.Norm(matrixA.MultiplyWith(a) - b));
         DegreesOfFreedom = numberOfObservations - numberOfParameters;
         ResidualStandardDeviation =
             DegreesOfFreedom != 0

@@ -68,9 +68,9 @@ public class SingularValueDecomposition
     /// </summary>
     public ReadOnlyNumericMatrix<double> MatrixV => _matrixV;
 
-    internal ReadOnlyNumericVector<double> GetMatrixUColumn(int i) => _matrixU.GetColumn(i);
+    public ReadOnlyNumericVector<double> GetMatrixUColumn(int i) => _matrixU.GetColumn(i);
 
-    internal ReadOnlyNumericVector<double> GetMatrixVColumn(int i) => _matrixV.GetColumn(i);
+    public ReadOnlyNumericVector<double> GetMatrixVColumn(int i) => _matrixV.GetColumn(i);
 
     /// <summary>
     /// Calculates the singular value decomposition of the specified matrix x.

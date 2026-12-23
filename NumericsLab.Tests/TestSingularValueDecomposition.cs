@@ -166,25 +166,54 @@ public class TestSingularValueDecomposition
 
         Assert.Equal(4, uMatrix.NumberOfRows);
         Assert.Equal(4, uMatrix.NumberOfColumns);
+
         Assert.Equal(-4.0 / 5.0, uMatrix[0, 0], 1.0e-15);
         Assert.Equal(3.0 / 5.0, uMatrix[1, 0], 1.0e-15);
         Assert.Equal(0.0, uMatrix[2, 0], 1.0e-15);
         Assert.Equal(0.0, uMatrix[3, 0]);
+
+        ReadOnlyNumericVector<double> columnU = singularValueDecomposition.GetMatrixUColumn(0);
+        Assert.Equal(4, columnU.Dimensions);
+        Assert.Equal(-4.0 / 5.0, columnU[0], 1.0e-15);
+        Assert.Equal(3.0 / 5.0, columnU[1], 1.0e-15);
+        Assert.Equal(0.0, columnU[2], 1.0e-15);
+        Assert.Equal(0.0, columnU[3]);
 
         Assert.Equal(0.0, uMatrix[0, 1], 1.0e-15);
         Assert.Equal(0.0, uMatrix[1, 1], 1.0e-16);
         Assert.Equal(1.0, uMatrix[2, 1], 1.0e-14);
         Assert.Equal(0.0, uMatrix[3, 1]);
 
+        columnU = singularValueDecomposition.GetMatrixUColumn(1);
+        Assert.Equal(4, columnU.Dimensions);
+        Assert.Equal(0.0, columnU[0], 1.0e-15);
+        Assert.Equal(0.0, columnU[1], 1.0e-16);
+        Assert.Equal(1.0, columnU[2], 1.0e-14);
+        Assert.Equal(0.0, columnU[3]);
+
         Assert.Equal(0.0, uMatrix[0, 2]);
         Assert.Equal(0.0, uMatrix[1, 2]);
         Assert.Equal(0.0, uMatrix[2, 2]);
         Assert.Equal(1.0, uMatrix[3, 2]);
 
+        columnU = singularValueDecomposition.GetMatrixUColumn(2);
+        Assert.Equal(4, columnU.Dimensions);
+        Assert.Equal(0.0, columnU[0]);
+        Assert.Equal(0.0, columnU[1]);
+        Assert.Equal(0.0, columnU[2]);
+        Assert.Equal(1.0, columnU[3]);
+
         Assert.Equal(-3.0 / 5.0, uMatrix[0, 3], 1.0e-15);
         Assert.Equal(-4.0 / 5.0, uMatrix[1, 3], 1.0e-15);
         Assert.Equal(0.0, uMatrix[2, 3], 1.0e-16);
         Assert.Equal(0.0, uMatrix[3, 3]);
+
+        columnU = singularValueDecomposition.GetMatrixUColumn(3);
+        Assert.Equal(4, columnU.Dimensions);
+        Assert.Equal(-3.0 / 5.0, columnU[0], 1.0e-15);
+        Assert.Equal(-4.0 / 5.0, columnU[1], 1.0e-15);
+        Assert.Equal(0.0, columnU[2], 1.0e-16);
+        Assert.Equal(0.0, columnU[3]);
 
         Assert.Equal(5, vMatrix.NumberOfRows);
         Assert.Equal(5, vMatrix.NumberOfColumns);
@@ -195,11 +224,27 @@ public class TestSingularValueDecomposition
         Assert.Equal(0.0, vMatrix[3, 0]);
         Assert.Equal(0.0, vMatrix[4, 0]);
 
+        ReadOnlyNumericVector<double> columnV = singularValueDecomposition.GetMatrixVColumn(0);
+        Assert.Equal(5, columnV.Dimensions);
+        Assert.Equal(-1.0 / 3.0, columnV[0], 1.0e-15);
+        Assert.Equal(-2.0 / 3.0, columnV[1], 1.0e-15);
+        Assert.Equal(-2.0 / 3.0, columnV[2], 1.0e-15);
+        Assert.Equal(0.0, columnV[3]);
+        Assert.Equal(0.0, columnV[4]);
+
         Assert.Equal(-2.0/3.0, vMatrix[0, 1], 1.0e-15);
         Assert.Equal(2.0/3.0, vMatrix[1, 1], 1.0e-15);
         Assert.Equal(-1.0/3.0, vMatrix[2, 1], 1.0e-15);
         Assert.Equal(0.0, vMatrix[3, 1]);
         Assert.Equal(0.0, vMatrix[4, 1]);
+
+        columnV = singularValueDecomposition.GetMatrixVColumn(1);
+        Assert.Equal(5, columnV.Dimensions);
+        Assert.Equal(-2.0 / 3.0, columnV[0], 1.0e-15);
+        Assert.Equal(2.0 / 3.0, columnV[1], 1.0e-15);
+        Assert.Equal(-1.0 / 3.0, columnV[2], 1.0e-15);
+        Assert.Equal(0.0, columnV[3]);
+        Assert.Equal(0.0, columnV[4]);
 
         Assert.Equal(0.0, vMatrix[0, 2]);
         Assert.Equal(0.0, vMatrix[1, 2]);
@@ -207,16 +252,87 @@ public class TestSingularValueDecomposition
         Assert.Equal(-4.0/5.0, vMatrix[3, 2], 1.0e-15);
         Assert.Equal(3.0/5.0, vMatrix[4, 2], 1.0e-15);
 
+        columnV = singularValueDecomposition.GetMatrixVColumn(2);
+        Assert.Equal(5, columnV.Dimensions);
+        Assert.Equal(0.0, columnV[0]);
+        Assert.Equal(0.0, columnV[1]);
+        Assert.Equal(0.0, columnV[2]);
+        Assert.Equal(-4.0/5.0, columnV[3], 1.0e-15);
+        Assert.Equal(3.0/5.0, columnV[4], 1.0e-15);
+
         Assert.Equal(2.0 / 3.0, vMatrix[0, 3]);
         Assert.Equal(1.0 / 3.0, vMatrix[1, 3], 1.0e-15);
         Assert.Equal(-2.0 / 3.0, vMatrix[2, 3], 1.0e-15);
         Assert.Equal(0.0, vMatrix[3, 3]);
         Assert.Equal(0.0, vMatrix[4, 3]);
 
+        columnV = singularValueDecomposition.GetMatrixVColumn(3);
+        Assert.Equal(5, columnV.Dimensions);
+        Assert.Equal(2.0 / 3.0, columnV[0]);
+        Assert.Equal(1.0 / 3.0, columnV[1], 1.0e-15);
+        Assert.Equal(-2.0 / 3.0, columnV[2], 1.0e-15);
+        Assert.Equal(0.0, columnV[3]);
+        Assert.Equal(0.0, columnV[4]);
+
         Assert.Equal(0.0, vMatrix[0, 4]);
         Assert.Equal(0.0, vMatrix[1, 4]);
         Assert.Equal(0.0, vMatrix[2, 4]);
         Assert.Equal(3.0/5.0, vMatrix[3, 4], 1.0e-15);
         Assert.Equal(4.0/5.0, vMatrix[4, 4], 1.0e-15);
+
+        columnV = singularValueDecomposition.GetMatrixVColumn(4);
+        Assert.Equal(5, columnV.Dimensions);
+        Assert.Equal(0.0, columnV[0]);
+        Assert.Equal(0.0, columnV[1]);
+        Assert.Equal(0.0, columnV[2]);
+        Assert.Equal(3.0 / 5.0, columnV[3], 1.0e-15);
+        Assert.Equal(4.0 / 5.0, columnV[4], 1.0e-15);
+    }
+
+
+    [Fact]
+    public void TestMethod4()
+    {
+        // column vector
+        NumericMatrix<double> matrixA = new(3, 1);
+        matrixA[0, 0] = 4.0;
+        matrixA[1, 0] = 5.0;
+        matrixA[2, 0] = 6.0;
+
+        SingularValueDecomposition singularValueDecomposition =
+            new SingularValueDecomposition(matrixA);
+        ReadOnlyNumericVector<double> singularValues = singularValueDecomposition.SingularValues;
+        ReadOnlyNumericMatrix<double> uMatrix = singularValueDecomposition.MatrixU;
+        ReadOnlyNumericMatrix<double> vMatrix = singularValueDecomposition.MatrixV;
+        Assert.Equal(1, singularValues.Dimensions);
+        Assert.Equal(8.77496438739212, singularValues[0], 1.0e-14);
+
+        Assert.Equal(3, uMatrix.NumberOfRows);
+        Assert.Equal(3, uMatrix.NumberOfColumns);
+
+        ReadOnlyNumericVector<double> columnU = singularValueDecomposition.GetMatrixUColumn(0);
+        Assert.Equal(3, columnU.Dimensions);
+        Assert.Equal(-0.455842305838552, columnU[0], 1.0e-15);
+        Assert.Equal(-0.569802882298190, columnU[1], 1.0e-15);
+        Assert.Equal(-0.683763458757828, columnU[2], 1.0e-15);
+
+        columnU = singularValueDecomposition.GetMatrixUColumn(1);
+        Assert.Equal(3, columnU.Dimensions);
+        Assert.Equal(-0.569802882298190, columnU[0], 1.0e-15);
+        Assert.Equal(0.776984551573177, columnU[1], 1.0e-15);
+        Assert.Equal(-0.267618538112187, columnU[2], 1.0e-15);
+
+        columnU = singularValueDecomposition.GetMatrixUColumn(2);
+        Assert.Equal(3, columnU.Dimensions);
+        Assert.Equal(-0.683763458757828, columnU[0], 1.0e-15);
+        Assert.Equal(-0.267618538112187, columnU[1], 1.0e-15);
+        Assert.Equal(0.678857754265375, columnU[2]);
+
+        Assert.Equal(1, vMatrix.NumberOfRows);
+        Assert.Equal(1, vMatrix.NumberOfColumns);
+
+        ReadOnlyNumericVector<double> columnV = singularValueDecomposition.GetMatrixVColumn(0);
+        Assert.Equal(1, columnV.Dimensions);
+        Assert.Equal(-1.0, columnV[0]);
     }
 }
