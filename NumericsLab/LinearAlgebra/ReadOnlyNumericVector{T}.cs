@@ -34,6 +34,11 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     {
     }
 
+    public ReadOnlyNumericVector(ReadOnlyNumericVector<T> vector, Range range)
+        : base(vector._vector[range])
+    {
+    }
+
     /// <summary>
     /// Adds two numeric vectors.
     /// </summary>

@@ -23,8 +23,8 @@ public class NumericMatrix<T> : ReadOnlyNumericMatrix<T>
     {
     }
 
-    private protected NumericMatrix(NumericMatrix<T> matrixA)
-        : this(matrixA._matrix)
+    private protected NumericMatrix(ReadOnlyNumericMatrix<T> matrixA)
+        : base(matrixA)
     {
     }
 

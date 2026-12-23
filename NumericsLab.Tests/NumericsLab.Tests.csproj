@@ -11,13 +11,11 @@
   <ItemGroup>
     <Compile Remove="TestIntegration.cs" />
     <Compile Remove="TestRootFinders.cs" />
-    <Compile Remove="TestSingularValueDecomposition.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="TestIntegration.cs" />
     <None Include="TestRootFinders.cs" />
-    <None Include="TestSingularValueDecomposition.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -27,11 +27,10 @@ public class SingularValueDecomposition
     /// Initializes a new instance of the <see cref="SingularValueDecomposition"/> class.
     /// </summary>
     /// <param name="matrixA">The matrix A to be decomposed.</param>
-    public SingularValueDecomposition(NumericMatrix<double> matrixA)
+    public SingularValueDecomposition(ReadOnlyNumericMatrix<double> matrixA)
     {
         if ((matrixA.NumberOfRows <= 0) ||
-            (matrixA.NumberOfColumns <= 0) ||
-            (matrixA.NumberOfColumns > matrixA.NumberOfRows))
+            (matrixA.NumberOfColumns <= 0))
         {
             throw new ArgumentOutOfRangeException(nameof(matrixA));
         }
@@ -51,7 +50,7 @@ public class SingularValueDecomposition
         Dsvdc(x, n, p, vectorS, e, matrixU, matrixV, work, job);
         _matrixU = matrixU;
         _matrixV = matrixV;
-        SingularValues = new ReadOnlyNumericVector<double>(vectorS);
+        SingularValues = new ReadOnlyNumericVector<double>(vectorS, 0..Math.Min(n, p));
     }
 
     /// <summary>

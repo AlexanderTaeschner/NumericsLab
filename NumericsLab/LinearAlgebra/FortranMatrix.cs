@@ -10,7 +10,7 @@ namespace NumericsLab.LinearAlgebra;
 internal sealed class FortranMatrix<T> : NumericMatrix<T>
     where T : INumber<T>
 {
-    public FortranMatrix(NumericMatrix<T> matrixA)
+    public FortranMatrix(ReadOnlyNumericMatrix<T> matrixA)
         : base(matrixA)
     {
     }
