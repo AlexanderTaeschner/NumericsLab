@@ -18,13 +18,13 @@ public class NumericMatrix<T> : ReadOnlyNumericMatrix<T>
     {
     }
 
-    private protected NumericMatrix(Tensor<T> matrix)
-        : base(matrix)
+    internal NumericMatrix(ReadOnlyNumericMatrix<T> matrixA)
+        : base(matrixA.Clone())
     {
     }
 
-    private protected NumericMatrix(ReadOnlyNumericMatrix<T> matrixA)
-        : base(matrixA.Clone())
+    private protected NumericMatrix(Tensor<T> matrix)
+        : base(matrix)
     {
     }
 

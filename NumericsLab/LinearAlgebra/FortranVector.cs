@@ -28,8 +28,19 @@ internal sealed class FortranVector<T> : NumericVector<T>
     {
     }
 
-    /// <inheritdoc/>
-    public override T this[int index]
+    public FortranVector(int dimensions, T initialValue)
+        : base(dimensions, initialValue)
+    {
+    }
+
+    /// <summary>
+    /// Gets the value of the element at the specified index in the vector.
+    /// </summary>
+    /// <remarks>It is important that this indexes is marked as new,
+    /// so that casting it to a NumericVector or below does not change the normal zero-based indexing behavior.</remarks>
+    /// <param name="index">The one-based index of the element.</param>
+    /// <returns>The value of the element at the specified one-based index.</returns>
+    public new T this[int index]
     {
         get => _vector[index - 1];
         set => _vector[index - 1] = value;

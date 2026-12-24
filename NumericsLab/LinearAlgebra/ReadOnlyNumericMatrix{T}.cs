@@ -23,7 +23,7 @@ public class ReadOnlyNumericMatrix<T> : NumericMatrixBase<T>
     {
     }
 
-    private protected ReadOnlyNumericMatrix(ReadOnlyNumericMatrix<T> matrixA)
+    internal ReadOnlyNumericMatrix(ReadOnlyNumericMatrix<T> matrixA)
         : this(matrixA._matrix)
     {
     }

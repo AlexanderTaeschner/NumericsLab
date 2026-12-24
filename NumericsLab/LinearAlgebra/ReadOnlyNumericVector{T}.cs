@@ -19,8 +19,8 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     {
     }
 
-    private protected ReadOnlyNumericVector(T[] vector)
-        : base(vector)
+    internal ReadOnlyNumericVector(int dimensions, T initialValue)
+        : base(dimensions, initialValue)
     {
     }
 
@@ -34,10 +34,21 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     {
     }
 
-    public ReadOnlyNumericVector(ReadOnlyNumericVector<T> vector, Range range)
+    internal ReadOnlyNumericVector(ReadOnlyNumericVector<T> vector, Range range)
         : base(vector._vector[range])
     {
     }
+
+    private protected ReadOnlyNumericVector(T[] vector)
+        : base(vector)
+    {
+    }
+
+    /// <summary>
+    /// Creates a read-only numeric vector from an array.
+    /// </summary>
+    /// <param name="vector">The array of elements used to create the vector.</param>
+    public static implicit operator ReadOnlyNumericVector<T>(T[] vector) => new(vector);
 
     /// <summary>
     /// Adds two numeric vectors.
@@ -92,5 +103,12 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     public static ReadOnlyNumericVector<T> operator /(ReadOnlyNumericVector<T> vector, T scalar)
     {
         return new(vector._vector / scalar);
+    }
+
+    internal ReadOnlyNumericVector<T> Clone()
+    {
+        Tensor<T> copy = Tensor.CreateFromShapeUninitialized<T>(_vector.Lengths);
+        _vector.CopyTo(copy);
+        return new(copy);
     }
 }

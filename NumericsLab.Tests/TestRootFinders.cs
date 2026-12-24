@@ -1,4 +1,5 @@
-﻿using NumericsLab.RootFinding;
+﻿using NumericsLab.LinearAlgebra;
+using NumericsLab.RootFinding;
 using System.Globalization;
 using Xunit;
 
@@ -161,31 +162,30 @@ public class TestRootFinders
         double[] minimumLogarithmOfRelativeError,
         RootFinders useRootFinders)
     {
-        Assert.IsTrue(minimumLogarithmOfRelativeError != null);
-        Assert.IsTrue(minimumLogarithmOfRelativeError.Length == 5);
+        Assert.True(minimumLogarithmOfRelativeError != null);
+        Assert.True(minimumLogarithmOfRelativeError.Length == 5);
 
-        double[] initialGuess = new double[1] { 0.5 * (lowerLimit + upperLimit) };
+        double[] initialGuess = [0.5 * (lowerLimit + upperLimit)];
         double functionTolerance = 1.0e-7;
 
         if ((useRootFinders & RootFinders.Brent) == RootFinders.Brent)
         {
-            var wrappedFunction =
-                (double argument) =>
-                {
-                    double[] resultArray = new double[1];
-                    function(
-                        new double[] { argument }, parameters, resultArray);
-                    return resultArray[0];
-                };
+                NumericVector<double> resultArray = new(1);
+            double wrappedFunction(double argument)
+            {
+                function(
+                    new double[] { argument }, resultArray);
+                return resultArray[0];
+            }
 
             // Use Brent method (zeroin):
             double result = Brent.FindRoot(
-                wrappedFunction,
+wrappedFunction,
                 lowerLimit,
                 upperLimit,
                 0.0);
 
-            double lre = MyMath.LogarithmOfRelativeError(result, expectedResult);
+            double lre = AssertHelper.LogarithmOfRelativeError(result, expectedResult);
             Assert.True(
                 lre >= minimumLogarithmOfRelativeError[3],
                 "zeroin failed: LRE = " +
@@ -199,14 +199,13 @@ public class TestRootFinders
         if ((useRootFinders & RootFinders.Powell) == RootFinders.Powell)
         {
             // Use Powell method (hybrd1):
-            double[] result = RootFinder.Powell(
+            double[] result = Powell.FindRoot(
                 function,
-                null,
                 initialGuess,
                 functionTolerance);
 
-            double lre = MyMath.LogarithmOfRelativeError(result[0], expectedResult);
-            Assert.IsTrue(
+            double lre = AssertHelper.LogarithmOfRelativeError(result[0], expectedResult);
+            Assert.True(
                 lre >= minimumLogarithmOfRelativeError[4],
                 "hybrd1 failed: LRE = " + lre.ToString(CultureInfo.InvariantCulture));
         }
@@ -219,8 +218,8 @@ public class TestRootFinders
         double[] minimumLogarithmOfRelativeError,
         RootFinders useRootFinders)
     {
-        Assert.IsTrue(minimumLogarithmOfRelativeError != null);
-        Assert.IsTrue(minimumLogarithmOfRelativeError.Length == 5);
+        Assert.True(minimumLogarithmOfRelativeError != null);
+        Assert.True(minimumLogarithmOfRelativeError.Length == 5);
 
         const double FunctionTolerance = 1.0e-9;
 
@@ -232,16 +231,15 @@ public class TestRootFinders
         if ((useRootFinders & RootFinders.Powell) == RootFinders.Powell)
         {
             // Use Powell method (hybrd1):
-            double[] result = RootFinder.Powell(
+            double[] result = Powell.FindRoot(
                 function,
-                null,
                 initialValues,
                 FunctionTolerance);
 
             for (int i = 0; i < expectedResults.Length; i++)
             {
-                double lre = MyMath.LogarithmOfRelativeError(result[i], expectedResults[i]);
-                Assert.IsTrue(
+                double lre = AssertHelper.LogarithmOfRelativeError(result[i], expectedResults[i]);
+                Assert.True(
                     lre >= minimumLogarithmOfRelativeError[4],
                     "hybrd1 failed: LRE = " + lre.ToString(CultureInfo.InvariantCulture) + ", " +
                     result[i].ToString(CultureInfo.InvariantCulture) + " != " +
@@ -259,8 +257,8 @@ public class TestRootFinders
                 constraints[i] = ConstraintType.AbsoluteConstraint;
             }
 
-            ConstraintRootFinder constraintRootFinder =
-                new ConstraintRootFinder(
+            (ConstraintRootFinderStatus Status, double[] Roots, double[] FunctionResults) constraintRootFinder =
+                ConstraintRoot.FindRoot(
                     function,
                     null,
                     initialValues,
@@ -271,11 +269,11 @@ public class TestRootFinders
 
             Assert.True(constraintRootFinder.Status == ConstraintRootFinderStatus.Converged);
 
-            double[] result = constraintRootFinder.ArgumentResult();
+            double[] result = constraintRootFinder.Roots;
 
             for (int i = 0; i < expectedResults.Length; i++)
             {
-                double lre = MyMath.LogarithmOfRelativeError(result[i], expectedResults[i]);
+                double lre = AssertHelper.LogarithmOfRelativeError(result[i], expectedResults[i]);
                 Assert.True(
                     lre >= 11.0,
                     "CONLES failed: LRE = " + lre.ToString(CultureInfo.InvariantCulture) + ", " +
@@ -286,36 +284,36 @@ public class TestRootFinders
     }
 
     private void TestFunctionOneEq1(
-        double[] argument, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Single(argument);
-        Assert.Single(result);
+        Assert.Equal(1, argument.Dimensions);
+        Assert.Equal(1, resultValues.Dimensions);
 
         double z = argument[0];
 
-        result[0] =
+        resultValues[0] =
             (8.0 * Math.Sqr(4.0 - z) * Math.Sqr(z) / (Math.Sqr(6.0 - 3.0 * z) * (2.0 - z))) - 0.186;
     }
 
     private void TestFunctionOneEq3(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(1, argument.Length);
-        Assert.Equal(1, result.Length);
+        Assert.Equal(1, argument.Dimensions);
+        Assert.Equal(1, resultValues.Dimensions);
 
         double T = argument[0];
 
-        result[0] = Math.Exp(21000.0 / T) / Math.Sqr(T) - 1.11e11;
+        resultValues[0] = Math.Exp(21000.0 / T) / Math.Sqr(T) - 1.11e11;
     }
 
     private void TestFunctionOneEq6a(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(1, argument.Length);
-        Assert.Equal(1, result.Length);
+        Assert.Equal(1, argument.Dimensions);
+        Assert.Equal(1, resultValues.Dimensions);
 
         double V = argument[0];
 
@@ -330,63 +328,63 @@ public class TestRootFinders
         const double Gama = -R * T * B0 * B + A0 * A - R * C * B0 / (T * T);
         const double Delta = R * B0 * B * C / (T * T);
         const double P = 100.0;
-        result[0] = R * T / V + Beta / (V * V) + Gama / (V * V * V) + Delta / (V * V * V * V) - P;
+        resultValues[0] = R * T / V + Beta / (V * V) + Gama / (V * V * V) + Delta / (V * V * V * V) - P;
     }
 
     private void TestFunctionOneEq7(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(1, argument.Length);
-        Assert.Equal(1, result.Length);
+        Assert.Equal(1, argument.Dimensions);
+        Assert.Equal(1, resultValues.Dimensions);
 
         double x = argument[0];
 
-        result[0] = x / (1.0 - x) - 5.0 * Math.Log(0.4 * (1.0 - x) / (0.4 - 0.5 * x)) + 4.45977;
+        resultValues[0] = x / (1.0 - x) - 5.0 * Math.Log(0.4 * (1.0 - x) / (0.4 - 0.5 * x)) + 4.45977;
     }
 
     private void TestFunctionBrent1(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(1, argument.Length);
-        Assert.Equal(1, result.Length);
+        Assert.Equal(1, argument.Dimensions);
+        Assert.Equal(1, resultValues.Dimensions);
 
         double x = argument[0];
 
-        result[0] = x * x * x - 2.0 * x - 5.0;
+        resultValues[0] = x * x * x - 2.0 * x - 5.0;
     }
 
     private void TestFunctionBrent2(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(1, argument.Length);
-        Assert.Equal(1, result.Length);
+        Assert.Equal(1, argument.Dimensions);
+        Assert.Equal(1, resultValues.Dimensions);
 
         double x = argument[0];
 
-        result[0] = Math.Cos(x) - x;
+        resultValues[0] = Math.Cos(x) - x;
     }
 
     private void TestFunctionBrent3(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(1, argument.Length);
-        Assert.Equal(1, result.Length);
+        Assert.Equal(1, argument.Dimensions);
+        Assert.Equal(1, resultValues.Dimensions);
 
         double x = argument[0];
 
-        result[0] = Math.Sin(x) - x;
+        resultValues[0] = Math.Sin(x) - x;
     }
 
     private void TestFunctionTwoEq1(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(2, argument.Length);
-        Assert.Equal(2, result.Length);
+        Assert.Equal(2, argument.Dimensions);
+        Assert.Equal(2, resultValues.Dimensions);
 
         double D = argument[0];
         double fF = argument[1];
@@ -401,16 +399,16 @@ public class TestRootFinders
         double v = Q / (pi * Math.Sqr(D) / 4.0);
         double kvis = vis / rho;
         double Re = v * D / kvis;
-        result[0] = -dp / rho + 2.0 * fF * v * v * L / D;
-        result[1] = (Re < 2100.0) ? (fF - 16.0 / Re) : (fF - 1.0 / Math.Sqr(4.0 * Math.Log10(Re * Math.Sqrt(fF)) - 0.4));
+        resultValues[0] = -dp / rho + 2.0 * fF * v * v * L / D;
+        resultValues[1] = (Re < 2100.0) ? (fF - 16.0 / Re) : (fF - 1.0 / Math.Sqr(4.0 * Math.Log10(Re * Math.Sqrt(fF)) - 0.4));
     }
 
     private void TestFunctionTeneq1a(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(10, argument.Length);
-        Assert.Equal(10, result.Length);
+        Assert.Equal(10, argument.Dimensions);
+        Assert.Equal(10, resultValues.Dimensions);
 
         double x1 = argument[0];
         double x2 = argument[1];
@@ -426,24 +424,24 @@ public class TestRootFinders
 
         double R = 10.0;
 
-        result[0] = x1 + x4 - 3.0;
-        result[1] = 2.0 * x1 + x2 + x4 + x7 + x8 + x9 + 2 * x10 - R;
-        result[2] = 2.0 * x2 + 2.0 * x5 + x6 + x7 - 8.0;
-        result[3] = 2.0 * x3 + x5 - 4.0 * R;
-        result[4] = x1 * x5 - 0.193 * x2 * x4;
-        result[5] = x6 * Math.Sqrt(x2) - 0.002597 * Math.Sqrt(x2 * x4 * xs);
-        result[6] = x7 * Math.Sqrt(x4) - 0.003448 * Math.Sqrt(x1 * x4 * xs);
-        result[7] = x8 * x4 - 1.799e-5 * x2 * xs;
-        result[8] = x9 * x4 - 0.0002155 * x1 * Math.Sqrt(x3 * xs);
-        result[9] = x10 * x4 * x4 - 3.846e-5 * x4 * x4 * xs;
+        resultValues[0] = x1 + x4 - 3.0;
+        resultValues[1] = 2.0 * x1 + x2 + x4 + x7 + x8 + x9 + 2 * x10 - R;
+        resultValues[2] = 2.0 * x2 + 2.0 * x5 + x6 + x7 - 8.0;
+        resultValues[3] = 2.0 * x3 + x5 - 4.0 * R;
+        resultValues[4] = x1 * x5 - 0.193 * x2 * x4;
+        resultValues[5] = x6 * Math.Sqrt(x2) - 0.002597 * Math.Sqrt(x2 * x4 * xs);
+        resultValues[6] = x7 * Math.Sqrt(x4) - 0.003448 * Math.Sqrt(x1 * x4 * xs);
+        resultValues[7] = x8 * x4 - 1.799e-5 * x2 * xs;
+        resultValues[8] = x9 * x4 - 0.0002155 * x1 * Math.Sqrt(x3 * xs);
+        resultValues[9] = x10 * x4 * x4 - 3.846e-5 * x4 * x4 * xs;
     }
 
     private void TestFunction14Eq1(
-        double[] argument, double[] parameters, double[] result)
+        ReadOnlyNumericVector<double> argument, NumericVector<double> resultValues)
     {
         Assert.NotNull(argument);
-        Assert.Equal(14, argument.Length);
-        Assert.Equal(14, result.Length);
+        Assert.Equal(14, argument.Dimensions);
+        Assert.Equal(14, resultValues.Dimensions);
 
         double x11 = argument[0];
         double x12 = argument[1];
@@ -498,21 +496,19 @@ public class TestRootFinders
         double y12 = k12 * x12;
         double rec = y11 * D / (z1 * F);
 
-        result[0] = -((V1 - L0) * k11 + L1) * x11 + V2 * k12 * x12;
-        result[1] = L1 * x11 - (V2 * k12 + L2) * x12 + V3 * k13 * x13 + z1 * F;
-        result[2] = L2 * x12 - (V3 * k13 + B) * x13;
-        result[3] = -((V1 - L0) * k21 + L1) * x21 + V2 * k22 * x22;
-        result[4] = L1 * x21 - (V2 * k22 + L2) * x22 + V3 * k23 * x23 + z2 * F;
-        result[5] = L2 * x22 - (V3 * k23 + B) * x23;
-        result[6] = k11 * x11 + k21 * x21 - 1;
-        result[7] = k12 * x12 + k22 * x22 - 1;
-        result[8] = k13 * x13 + k23 * x23 - 1;
-        result[9] = k1f * z1 + k2f * z2 - 1;
-        result[10] = k10 * k11 * x11 + k20 * k21 * x21 - 1;
-        result[11] = -V1 * hv1 + V2 * hv2 - L1 * hl1 + L0 * h0;
-        result[12] = -V2 * hv2 + V3 * hv3 + hf + L1 * hl1 - L2 * hl2;
-        result[13] = -V3 * hv3 + Q + L2 * hl2 - L3 * hl3;
+        resultValues[0] = -((V1 - L0) * k11 + L1) * x11 + V2 * k12 * x12;
+        resultValues[1] = L1 * x11 - (V2 * k12 + L2) * x12 + V3 * k13 * x13 + z1 * F;
+        resultValues[2] = L2 * x12 - (V3 * k13 + B) * x13;
+        resultValues[3] = -((V1 - L0) * k21 + L1) * x21 + V2 * k22 * x22;
+        resultValues[4] = L1 * x21 - (V2 * k22 + L2) * x22 + V3 * k23 * x23 + z2 * F;
+        resultValues[5] = L2 * x22 - (V3 * k23 + B) * x23;
+        resultValues[6] = k11 * x11 + k21 * x21 - 1;
+        resultValues[7] = k12 * x12 + k22 * x22 - 1;
+        resultValues[8] = k13 * x13 + k23 * x23 - 1;
+        resultValues[9] = k1f * z1 + k2f * z2 - 1;
+        resultValues[10] = k10 * k11 * x11 + k20 * k21 * x21 - 1;
+        resultValues[11] = -V1 * hv1 + V2 * hv2 - L1 * hl1 + L0 * h0;
+        resultValues[12] = -V2 * hv2 + V3 * hv3 + hf + L1 * hl1 - L2 * hl2;
+        resultValues[13] = -V3 * hv3 + Q + L2 * hl2 - L3 * hl3;
     }
-
-
 }

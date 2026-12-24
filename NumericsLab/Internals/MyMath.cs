@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Numerics.Tensors;
+using System.Runtime.CompilerServices;
 
 namespace NumericsLab.Internals;
 
@@ -47,4 +48,14 @@ internal static class MyMath
     /// <returns>The largest of the specified values.</returns>
     public static double Max(params ReadOnlySpan<double> values)
         => TensorPrimitives.Max(values);
+
+    /// <summary>
+    /// Determines whether the specified value is finite.
+    /// </summary>
+    /// <param name="value">The value to be tested.</param>
+    /// <returns>
+    /// <see langword="true"/> if the specified value is finite; otherwise, <see langword="false"/>.
+    /// </returns>
+    [MethodImpl(MethodImplOptions.NoOptimization)]
+    public static bool IsFinite(double value) => (value - value).Equals(0.0);
 }

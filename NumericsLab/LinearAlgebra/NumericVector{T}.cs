@@ -34,6 +34,11 @@ public class NumericVector<T> : ReadOnlyNumericVector<T>
     {
     }
 
+    public NumericVector(int dimensions, T initialValue)
+        : base(dimensions, initialValue)
+    {
+    }
+
     /// <summary>
     /// Initializes a new instance of the <see cref="NumericVector{T}"/> class.
     /// This constructor is internal, since we assume that the tensor corresponds to a vector, i.e. has only rank one.
@@ -43,6 +48,11 @@ public class NumericVector<T> : ReadOnlyNumericVector<T>
     /// <exception cref="ArgumentNullException">vector is null.</exception>
     internal NumericVector(Tensor<T> vector)
         : base(vector)
+    {
+    }
+
+    internal NumericVector(ReadOnlyNumericVector<T> currentArguments)
+        : base(currentArguments.Clone())
     {
     }
 

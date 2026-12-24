@@ -22,6 +22,9 @@ public abstract class NumericVectorBase<T> : IReadOnlyVector<T>
         _vector = new T[dimensions];
     }
 
+    private protected NumericVectorBase(int dimensions, T initialValue)
+        : this(dimensions) => _vector.Fill(initialValue);
+
     private protected NumericVectorBase(T[] vector)
         => _vector = vector ?? throw new ArgumentNullException(nameof(vector), "Vector cannot be null.");
 
@@ -56,4 +59,10 @@ public abstract class NumericVectorBase<T> : IReadOnlyVector<T>
     /// <param name="b">The numeric vector to compute the dot product with.</param>
     /// <returns>The dot product of the two numeric vectors.</returns>
     public T DotProduct(NumericVector<T> b) => Tensor.Dot<T>(_vector, b._vector);
+
+    /// <summary>
+    /// Creates an array containing the elements of the vector.
+    /// </summary>
+    /// <returns>An array containing the elements of the vector.</returns>
+    public T[] ToArray() => [.. _vector];
 }

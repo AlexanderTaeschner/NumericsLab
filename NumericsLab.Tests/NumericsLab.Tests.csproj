@@ -10,12 +10,10 @@
 
   <ItemGroup>
     <Compile Remove="TestIntegration.cs" />
-    <Compile Remove="TestRootFinders.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="TestIntegration.cs" />
-    <None Include="TestRootFinders.cs" />
   </ItemGroup>
 
   <ItemGroup>

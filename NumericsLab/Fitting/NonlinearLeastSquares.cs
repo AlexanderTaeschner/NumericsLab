@@ -46,11 +46,10 @@ public static class NonlinearLeastSquares
         void ResidualFunction(FortranVector<double> parameters, [NotNull] ref FortranVector<double>? functionValues)
         {
             functionValues ??= new FortranVector<double>(xdata.Count);
-            ReadOnlyNumericVector<double> parameterValues = new(parameters);
 
             for (int i = 0; i < xdata.Count; i++)
             {
-                functionValues.SetArrayElement(i, ydata[i] - model(xdata[i], parameterValues));
+                functionValues.SetArrayElement(i, ydata[i] - model(xdata[i], parameters));
             }
         }
 
