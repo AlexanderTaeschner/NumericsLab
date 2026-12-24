@@ -6,9 +6,9 @@
 
 namespace NumericsLab;
 
-/// <summary>
-/// Class providing special mathematical functions.
-/// </summary>
+/// <content>
+/// Class providing special mathematical functions: the gamma functions.
+/// </content>
 public static partial class SpecialFunctions
 {
     /*       gamma.c
@@ -277,8 +277,7 @@ public static partial class SpecialFunctions
     ///  igam(a,x)  =   -----     |   e   t   dt.
     ///                  -      | |
     ///                 | (a)    -
-    ///                           0
-    ///
+    ///                           0.
     /// </summary>
     /// <param name="constant">The parameter a.</param>
     /// <param name="argument">The argument x.</param>
@@ -465,13 +464,13 @@ public static partial class SpecialFunctions
         q = PolynomialEvaluation(x, s_gammaQ, 7);
         return z * p / q;
 
-small:
+    small:
         {
             if (x == 0.0)
-        {
-            ////goto gamnan;
-            return INFINITY;
-        }
+            {
+                ////goto gamnan;
+                return INFINITY;
+            }
 
             return z / ((1.0 + (0.5772156649015329 * x)) * x);
         }

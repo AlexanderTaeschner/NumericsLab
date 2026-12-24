@@ -26,7 +26,7 @@ internal sealed class FortranMatrix<T> : NumericMatrix<T>
     /// <param name="oneBasedRowIndex">The one-based row index of the element.</param>
     /// <param name="oneBasedColumnIndex">The one-based column index of the element.</param>
     /// <returns>The value of the element at the specified one-based row and column indices.</returns>
-    public T this[int oneBasedRowIndex, int oneBasedColumnIndex]
+    public new T this[int oneBasedRowIndex, int oneBasedColumnIndex]
     {
         get => _matrix[oneBasedRowIndex - 1, oneBasedColumnIndex - 1];
         set => _matrix[oneBasedRowIndex - 1, oneBasedColumnIndex - 1] = value;

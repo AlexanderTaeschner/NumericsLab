@@ -95,10 +95,7 @@ public static class ConstraintRoot
     /// jacobian matrix or null.</param>
     /// <param name="initialGuess">The initial guess.</param>
     /// <param name="constraints">The constraints.</param>
-    /// <param name="parameters">
-    /// The parameters provided to the function.</param>
-    /// <param name="maximumNumberOfIterations">
-    /// The maximum number of iterations.</param>
+    /// <param name="maximumNumberOfIterations">The maximum number of iterations.</param>
     /// <param name="tolerance">The tolerance.</param>
     /// <returns>A tuple containing the status, the roots, and the function results.</returns>
     public static (ConstraintRootFinderStatus Status, double[] Roots, double[] FunctionResults) FindRoot(
@@ -106,7 +103,6 @@ public static class ConstraintRoot
         MultidimensionalMatrixFunction? jacobianMatrixFunction,
         double[] initialGuess,
         ConstraintType[] constraints,
-        double[] parameters,
         int maximumNumberOfIterations,
         double tolerance)
     {
@@ -148,7 +144,7 @@ public static class ConstraintRoot
             initialError += Math.Sqr(initialFunctionResult[i]);
         }
 
-        double oldSum = double.MaxValue / 10000.0;
+        double oldSum;
         int iteration = 0;
         double theta = 1.0;
         double alpha = 0.5;
@@ -198,7 +194,7 @@ public static class ConstraintRoot
                     }
                 }
 
-                int init = 0;
+                int init;
                 ReadOnlyNumericVector<double>? ddy = null;
 
                 // enter the principal iteration
@@ -448,21 +444,21 @@ public static class ConstraintRoot
     private static ReadOnlyNumericVector<double> CalculateCorrectionVector(
         int dimensions,
         ReadOnlyNumericVector<double> currentArguments,
-        ReadOnlyNumericVector<double> currentFunctionResult,
+        NumericVector<double> currentFunctionResult,
         ReadOnlyNumericVector<double> initialFunctionResult,
         double theta,
         double alpha,
         ref NumericVector<double> levenbergMarquardCorrectionVector,
         MultidimensionalFunction multidimensionalFunction,
-        MultidimensionalMatrixFunction jacobianMatrixFunction)
+        MultidimensionalMatrixFunction? jacobianMatrixFunction)
     {
         // Calculate the jacobian matrix
-        ReadOnlyNumericMatrix<double> dy = CalculateJacobianMatrix(
+        NumericMatrix<double> dy = new(CalculateJacobianMatrix(
             dimensions,
             currentArguments,
             currentFunctionResult,
             multidimensionalFunction,
-            jacobianMatrixFunction);
+            jacobianMatrixFunction));
 
         // normalize the jacobian matrix and the vector of
         // the residuals by dividing by the value of the

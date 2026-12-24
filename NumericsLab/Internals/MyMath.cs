@@ -37,9 +37,9 @@ internal static class MyMath
     /// <returns>The absolute value of the first argument
     /// times the sign of the second argument.</returns>
     public static double Sign(double value, double signArgument) =>
-        signArgument >= 0.0 ?
-            (value >= 0.0 ? value : -value) :
-            (value >= 0.0 ? -value : value);
+        signArgument >= 0.0
+            ? (value >= 0.0 ? value : -value)
+            : (value >= 0.0 ? -value : value);
 
     /// <summary>
     /// Return the largest of the specified values.

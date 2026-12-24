@@ -186,7 +186,7 @@ public static partial class SpecialFunctions
         y += Math.Log(w / a);
         t = y < MINLOG ? 0.0 : Math.Exp(y);
 
-done:
+    done:
 
         if (flag == 1)
         {
@@ -289,7 +289,7 @@ done:
         }
         while (++n < 300);
 
-cdone:
+    cdone:
         return ans;
     }
 
@@ -386,7 +386,7 @@ cdone:
             }
         }
         while (++n < 300);
-cdone:
+    cdone:
         return ans;
     }
 

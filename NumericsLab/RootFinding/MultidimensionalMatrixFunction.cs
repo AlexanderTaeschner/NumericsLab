@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------
-// <copyright file="ConstraintRoot.cs" company="Alexander Täschner">
+// <copyright file="MultidimensionalMatrixFunction.cs" company="Alexander Täschner">
 // Copyright (c) Alexander Täschner. All rights reserved.
 // </copyright>
 //--------------------------------------------------------------------------

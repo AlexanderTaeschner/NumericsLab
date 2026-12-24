@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------
-// <copyright file="NumericMatrix.cs" company="Alexander Täschner">
+// <copyright file="ReadOnlyNumericMatrix{T}.cs" company="Alexander Täschner">
 // Copyright (c) Alexander Täschner. All rights reserved.
 // </copyright>
 //--------------------------------------------------------------------------
@@ -9,9 +9,17 @@ using System.Numerics.Tensors;
 
 namespace NumericsLab.LinearAlgebra;
 
+/// <summary>
+/// Represents a read-only numeric matrix.
+/// </summary>
+/// <typeparam name="T">The numeric element type.</typeparam>
 public class ReadOnlyNumericMatrix<T> : NumericMatrixBase<T>
     where T : INumber<T>
 {
+    internal ReadOnlyNumericMatrix(ReadOnlyNumericMatrix<T> matrixA)
+        : this(matrixA._matrix)
+    {
+    }
 
     private protected ReadOnlyNumericMatrix(int rows, int columns)
         : base(rows, columns)
@@ -23,11 +31,13 @@ public class ReadOnlyNumericMatrix<T> : NumericMatrixBase<T>
     {
     }
 
-    internal ReadOnlyNumericMatrix(ReadOnlyNumericMatrix<T> matrixA)
-        : this(matrixA._matrix)
-    {
-    }
-
+    /// <summary>
+    /// Multiplies a read-only numeric matrix by a scalar.
+    /// </summary>
+    /// <param name="matrix">The matrix to multiply.</param>
+    /// <param name="scalar">The scalar to multiply by.</param>
+    /// <returns>A read-only numeric matrix containing the scaled values.</returns>
+    /// <exception cref="ArgumentNullException">matrix is null.</exception>
     public static ReadOnlyNumericMatrix<T> operator *(ReadOnlyNumericMatrix<T> matrix, T scalar)
     {
         if (matrix is null)
@@ -39,6 +49,21 @@ public class ReadOnlyNumericMatrix<T> : NumericMatrixBase<T>
         return new ReadOnlyNumericMatrix<T>(resultTensor);
     }
 
+    /// <summary>
+    /// Multiplies a scalar by a read-only numeric matrix.
+    /// </summary>
+    /// <param name="scalar">The scalar value.</param>
+    /// <param name="matrix">The matrix to multiply.</param>
+    /// <returns>A read-only numeric matrix containing the scalar-matrix product.</returns>
+    public static ReadOnlyNumericMatrix<T> operator *(T scalar, ReadOnlyNumericMatrix<T> matrix)
+        => matrix * scalar;
+
+    /// <summary>
+    /// Multiplies this matrix by a vector.
+    /// </summary>
+    /// <param name="a">The vector to multiply with the matrix.</param>
+    /// <returns>A read-only numeric vector containing the resulting column vector.</returns>
+    /// <exception cref="ArgumentException">The matrix column count does not match the vector dimension.</exception>
     public ReadOnlyNumericVector<T> MultiplyWith(ReadOnlyNumericVector<T> a)
     {
         if (NumberOfColumns != a.Dimensions)

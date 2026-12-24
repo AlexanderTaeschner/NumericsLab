@@ -68,8 +68,18 @@ public class SingularValueDecomposition
     /// </summary>
     public ReadOnlyNumericMatrix<double> MatrixV => _matrixV;
 
+    /// <summary>
+    /// Gets a column of the U matrix.
+    /// </summary>
+    /// <param name="i">The zero-based index of the column.</param>
+    /// <returns>A read-only numeric vector containing the specified column.</returns>
     public ReadOnlyNumericVector<double> GetMatrixUColumn(int i) => _matrixU.GetColumn(i);
 
+    /// <summary>
+    /// Gets the specified column of the matrix V.
+    /// </summary>
+    /// <param name="i">The zero-based index of the column to retrieve.</param>
+    /// <returns>A read-only view of the specified column.</returns>
     public ReadOnlyNumericVector<double> GetMatrixVColumn(int i) => _matrixV.GetColumn(i);
 
     /// <summary>
@@ -233,7 +243,7 @@ public class SingularValueDecomposition
 
         // reduce x to bidiagonal form, storing the diagonal elements
         // in s and the super-diagonal elements in e.
-        int info = 0;
+        ////int info;
         int nct = Math.Min(n - 1, p);
         int nrt = Math.Max(0, Math.Min(p - 2, n));
         int lu = Math.Max(nct, nrt);
@@ -463,7 +473,7 @@ public class SingularValueDecomposition
             // flag and return.
             if (iter >= maxit)
             {
-                info = m;
+                ////info = m;
 
                 // ......exit
                 break;

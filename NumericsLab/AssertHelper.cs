@@ -1,5 +1,12 @@
-﻿namespace NumericsLab;
+﻿// <copyright file="AssertHelper.cs" company="Alexander Täschner">
+// Copyright (c) Alexander Täschner. All rights reserved.
+// </copyright>
 
+namespace NumericsLab;
+
+/// <summary>
+/// Provides helper methods for evaluating numerical accuracy.
+/// </summary>
 public static class AssertHelper
 {
     /// <summary>

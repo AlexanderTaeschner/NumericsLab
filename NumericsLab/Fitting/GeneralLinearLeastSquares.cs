@@ -4,7 +4,6 @@
 // </copyright>
 //--------------------------------------------------------------------------
 
-using NumericsLab.Internals;
 using NumericsLab.LinearAlgebra;
 
 namespace NumericsLab.Fitting;
@@ -15,11 +14,6 @@ namespace NumericsLab.Fitting;
 /// </summary>
 public class GeneralLinearLeastSquares
 {
-    /// <summary>
-    /// Stores the calculated uncertainties of the parameters.
-    /// </summary>
-    private readonly ReadOnlyNumericVector<double> _parameterErrors;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="GeneralLinearLeastSquares"/> class.
     /// This constructor solves the general linear least square problem which fits a set of data points (x_i, y_i)
@@ -105,20 +99,21 @@ public class GeneralLinearLeastSquares
         }
 
         Parameters = a;
-        _parameterErrors = aerr;
+        NumericVector<double> parameterErrors = new(aerr);
         for (i = 0; i < numberOfParameters; i++)
         {
-            _parameterErrors[i] = Math.Sqrt(_parameterErrors[i]);
+            parameterErrors[i] = Math.Sqrt(parameterErrors[i]);
         }
 
+        ParameterErrors = parameterErrors;
         CovarianceMatrix = cov;
 
         ChiSquare = Math.Sqr(NumericVectorBase<double>.Norm(matrixA.MultiplyWith(a) - b));
         DegreesOfFreedom = numberOfObservations - numberOfParameters;
         ResidualStandardDeviation =
             DegreesOfFreedom != 0
-            ? Math.Sqrt(ChiSquare / DegreesOfFreedom)
-            : Math.Sqrt(ChiSquare);
+                ? Math.Sqrt(ChiSquare / DegreesOfFreedom)
+                : Math.Sqrt(ChiSquare);
     }
 
     /// <summary>
@@ -159,12 +154,12 @@ public class GeneralLinearLeastSquares
     /// Gets the parameter errors.
     /// </summary>
     /// <returns>The parameter uncertainties.</returns>
-    public IReadOnlyVector<double> ParameterErrors => _parameterErrors;
+    public ReadOnlyNumericVector<double> ParameterErrors { get; }
 
     /// <summary>
     /// Gets the scaled parameter errors.
     /// </summary>
     /// <returns>The parameter uncertainties scaled with the residual standard deviation.</returns>
     public IReadOnlyVector<double> GetScaledParameterErrors()
-        => _parameterErrors * ResidualStandardDeviation;
+        => ParameterErrors * ResidualStandardDeviation;
 }

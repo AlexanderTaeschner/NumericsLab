@@ -60,9 +60,9 @@ public class SpecialFunctionsTests
 
     [Theory]
     // Test cases taken from GNU Scientific Library (GSL) tests for the gamma function (gsl_sf_gamma_e).
-    [InlineData(1.0 + 1.0 / 4096.0, 0.9998591371459403421, 1e-15)]
-    [InlineData(1.0 + 1.0 / 32.0, 0.9829010992836269148, 1e-15)]
-    [InlineData(2.0 + 1.0 / 256.0, 1.0016577903733583299)]
+    [InlineData(1.0 + (1.0 / 4096.0), 0.9998591371459403421, 1e-15)]
+    [InlineData(1.0 + (1.0 / 32.0), 0.9829010992836269148, 1e-15)]
+    [InlineData(2.0 + (1.0 / 256.0), 1.0016577903733583299)]
     [InlineData(9.0, 40320.0)]
     [InlineData(10.0, 362880.0)]
     [InlineData(100.0, 9.332621544394415268e+155, 1e141)]
@@ -70,7 +70,7 @@ public class SpecialFunctionsTests
     [InlineData(171.0, 7.257415615307998967e+306, 1e292)]
     [InlineData(-10.5, -2.640121820547716316e-07)]
     [InlineData(-11.25, 6.027393816261931672e-08)]
-    [InlineData(-1.0 + 1.0 / 65536.0, -65536.42280587818970)]
+    [InlineData(-1.0 + (1.0 / 65536.0), -65536.42280587818970)]
     public void GammaFunctionTest(double input, double expected, double tolerance = 1.0e-16)
     {
         double result = SpecialFunctions.GammaFunction(input);
@@ -83,13 +83,13 @@ public class SpecialFunctionsTests
     [InlineData(-1.0 / 256.0, 5.547444766967471595)]
     [InlineData(1.0e-08, 18.420680738180208905)]
     [InlineData(0.1, 2.252712651734205, 1e-15)]
-    [InlineData(1.0 + 1.0 / 256.0, -0.0022422226599611501448)]
-    [InlineData(2.0 + 1.0 / 256.0, 0.0016564177556961728692)]
+    [InlineData(1.0 + (1.0 / 256.0), -0.0022422226599611501448)]
+    [InlineData(2.0 + (1.0 / 256.0), 0.0016564177556961728692)]
     [InlineData(100.0, 359.1342053695753, 1e-12)]
-    [InlineData(-1.0 - 1.0 / 65536.0, 11.090348438090047844, 1e-12)]
-    [InlineData(-1.0 - 1.0 / 268435456.0, 19.408121054103474300)]
+    [InlineData(-1.0 - (1.0 / 65536.0), 11.090348438090047844, 1e-12)]
+    [InlineData(-1.0 - (1.0 / 268435456.0), 19.408121054103474300)]
     [InlineData(-100.5, -364.9009683094273518, 1e-13)]
-    [InlineData(-100 - 1.0 / 65536.0, -352.6490910117097874, 1e-13)]
+    [InlineData(-100 - (1.0 / 65536.0), -352.6490910117097874, 1e-13)]
     public void LogarithmicGammaFunctionTest(double input, double expected, double tolerance = 1.0e-16)
     {
         double result = SpecialFunctions.LogarithmicGammaFunction(input);

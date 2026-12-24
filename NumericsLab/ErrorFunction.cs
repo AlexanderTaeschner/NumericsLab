@@ -11,9 +11,9 @@
 
 namespace NumericsLab;
 
-/// <summary>
-/// Class providing special mathematical functions.
-/// </summary>
+/// <content>
+/// Class providing special mathematical functions: the error functions.
+/// </content>
 public static partial class SpecialFunctions
 {
     /* http://www.netlib.org/cephes/readme

@@ -17,8 +17,7 @@ public class TestSingularValueDecomposition
         matrixA[1, 1] = 3.0;
         matrixA[1, 2] = -2.0;
 
-        SingularValueDecomposition singularValueDecomposition =
-            new SingularValueDecomposition(matrixA);
+        SingularValueDecomposition singularValueDecomposition = new(matrixA);
         ReadOnlyNumericVector<double> singularValues = singularValueDecomposition.SingularValues;
         ReadOnlyNumericMatrix<double> uMatrix = singularValueDecomposition.MatrixU;
         ReadOnlyNumericMatrix<double> vMatrix = singularValueDecomposition.MatrixV;
@@ -65,8 +64,7 @@ public class TestSingularValueDecomposition
         matrixA[2, 2] = 3.0;
         matrixA[2, 3] = 1.0;
 
-        SingularValueDecomposition singularValueDecomposition =
-            new SingularValueDecomposition(matrixA);
+        SingularValueDecomposition singularValueDecomposition = new(matrixA);
         ReadOnlyNumericVector<double> singularValues = singularValueDecomposition.SingularValues;
         ReadOnlyNumericMatrix<double> uMatrix = singularValueDecomposition.MatrixU;
         ReadOnlyNumericMatrix<double> vMatrix = singularValueDecomposition.MatrixV;
@@ -153,8 +151,7 @@ public class TestSingularValueDecomposition
         matrixA[3, 4] = 3.0;
 
 
-        SingularValueDecomposition singularValueDecomposition =
-            new SingularValueDecomposition(matrixA);
+        SingularValueDecomposition singularValueDecomposition = new(matrixA);
         ReadOnlyNumericVector<double> singularValues = singularValueDecomposition.SingularValues;
         ReadOnlyNumericMatrix<double> uMatrix = singularValueDecomposition.MatrixU;
         ReadOnlyNumericMatrix<double> vMatrix = singularValueDecomposition.MatrixV;
@@ -232,9 +229,9 @@ public class TestSingularValueDecomposition
         Assert.Equal(0.0, columnV[3]);
         Assert.Equal(0.0, columnV[4]);
 
-        Assert.Equal(-2.0/3.0, vMatrix[0, 1], 1.0e-15);
-        Assert.Equal(2.0/3.0, vMatrix[1, 1], 1.0e-15);
-        Assert.Equal(-1.0/3.0, vMatrix[2, 1], 1.0e-15);
+        Assert.Equal(-2.0 / 3.0, vMatrix[0, 1], 1.0e-15);
+        Assert.Equal(2.0 / 3.0, vMatrix[1, 1], 1.0e-15);
+        Assert.Equal(-1.0 / 3.0, vMatrix[2, 1], 1.0e-15);
         Assert.Equal(0.0, vMatrix[3, 1]);
         Assert.Equal(0.0, vMatrix[4, 1]);
 
@@ -249,16 +246,16 @@ public class TestSingularValueDecomposition
         Assert.Equal(0.0, vMatrix[0, 2]);
         Assert.Equal(0.0, vMatrix[1, 2]);
         Assert.Equal(0.0, vMatrix[2, 2]);
-        Assert.Equal(-4.0/5.0, vMatrix[3, 2], 1.0e-15);
-        Assert.Equal(3.0/5.0, vMatrix[4, 2], 1.0e-15);
+        Assert.Equal(-4.0 / 5.0, vMatrix[3, 2], 1.0e-15);
+        Assert.Equal(3.0 / 5.0, vMatrix[4, 2], 1.0e-15);
 
         columnV = singularValueDecomposition.GetMatrixVColumn(2);
         Assert.Equal(5, columnV.Dimensions);
         Assert.Equal(0.0, columnV[0]);
         Assert.Equal(0.0, columnV[1]);
         Assert.Equal(0.0, columnV[2]);
-        Assert.Equal(-4.0/5.0, columnV[3], 1.0e-15);
-        Assert.Equal(3.0/5.0, columnV[4], 1.0e-15);
+        Assert.Equal(-4.0 / 5.0, columnV[3], 1.0e-15);
+        Assert.Equal(3.0 / 5.0, columnV[4], 1.0e-15);
 
         Assert.Equal(2.0 / 3.0, vMatrix[0, 3]);
         Assert.Equal(1.0 / 3.0, vMatrix[1, 3], 1.0e-15);
@@ -277,8 +274,8 @@ public class TestSingularValueDecomposition
         Assert.Equal(0.0, vMatrix[0, 4]);
         Assert.Equal(0.0, vMatrix[1, 4]);
         Assert.Equal(0.0, vMatrix[2, 4]);
-        Assert.Equal(3.0/5.0, vMatrix[3, 4], 1.0e-15);
-        Assert.Equal(4.0/5.0, vMatrix[4, 4], 1.0e-15);
+        Assert.Equal(3.0 / 5.0, vMatrix[3, 4], 1.0e-15);
+        Assert.Equal(4.0 / 5.0, vMatrix[4, 4], 1.0e-15);
 
         columnV = singularValueDecomposition.GetMatrixVColumn(4);
         Assert.Equal(5, columnV.Dimensions);
@@ -299,8 +296,7 @@ public class TestSingularValueDecomposition
         matrixA[1, 0] = 5.0;
         matrixA[2, 0] = 6.0;
 
-        SingularValueDecomposition singularValueDecomposition =
-            new SingularValueDecomposition(matrixA);
+        SingularValueDecomposition singularValueDecomposition = new(matrixA);
         ReadOnlyNumericVector<double> singularValues = singularValueDecomposition.SingularValues;
         ReadOnlyNumericMatrix<double> uMatrix = singularValueDecomposition.MatrixU;
         ReadOnlyNumericMatrix<double> vMatrix = singularValueDecomposition.MatrixV;

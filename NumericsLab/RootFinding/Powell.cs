@@ -1,5 +1,5 @@
 ﻿//--------------------------------------------------------------------------
-// <copyright file="RootFinderPowell.cs" company="Alexander Täschner">
+// <copyright file="Powell.cs" company="Alexander Täschner">
 // Copyright (c) Alexander Täschner. All rights reserved.
 // </copyright>
 //--------------------------------------------------------------------------
@@ -118,7 +118,6 @@ public static class Powell
     /// Find a zero of a system of n nonlinear functions.
     /// </summary>
     /// <param name="fcn">The user-supplied subroutine.</param>
-    /// <param name="parameters">The parameters of the function.</param>
     /// <param name="n">The number of functions and variables.</param>
     /// <param name="x">The argument as input and the root as output.</param>
     /// <param name="fvec">The functions evaluated at the output x.</param>
@@ -255,7 +254,6 @@ public static class Powell
     /// Find a zero of a system of n nonlinear functions.
     /// </summary>
     /// <param name="fcn">The user-supplied subroutine.</param>
-    /// <param name="parameters">The parameters of the function.</param>
     /// <param name="n">The number of functions and variables.</param>
     /// <param name="x">The argument as input and the root as output.</param>
     /// <param name="fvec">The functions evaluated at the output x.</param>
@@ -499,7 +497,7 @@ public static class Powell
             nfev += msum;
 
             // compute the qr factorization of the jacobian.
-            QRFac(n, n, fjac, false, iwa, wa1, wa2, wa3);
+            QRFac(n, n, fjac, pivot: false, iwa, wa1, wa2, wa3);
 
             // on the first iteration and if mode is 1, scale according
             // to the norms of the columns of the initial jacobian.
@@ -905,10 +903,10 @@ public static class Powell
         // calculation of norm.
         double enorm =
             !s1.Equals(0.0)
-            ? maxX1 * Math.Sqrt(s1 + (s2 / maxX1 / maxX1))
-            : !s2.Equals(0.0)
-                ? s2 >= maxX3 ? Math.Sqrt(s2 * (1.0 + (maxX3 / s2 * (maxX3 * s3)))) : Math.Sqrt(maxX3 * ((s2 / maxX3) + (maxX3 * s3)))
-                : maxX3 * Math.Sqrt(s3);
+                ? maxX1 * Math.Sqrt(s1 + (s2 / maxX1 / maxX1))
+                : !s2.Equals(0.0)
+                    ? s2 >= maxX3 ? Math.Sqrt(s2 * (1.0 + (maxX3 / s2 * (maxX3 * s3)))) : Math.Sqrt(maxX3 * ((s2 / maxX3) + (maxX3 * s3)))
+                    : maxX3 * Math.Sqrt(s3);
         return enorm;
     }
 

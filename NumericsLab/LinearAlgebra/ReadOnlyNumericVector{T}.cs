@@ -1,4 +1,4 @@
-﻿// <copyright file="NumericVector{T}.cs" company="Alexander Täschner">
+﻿// <copyright file="ReadOnlyNumericVector{T}.cs" company="Alexander Täschner">
 // Copyright (c) Alexander Täschner. All rights reserved.
 // </copyright>
 
@@ -57,9 +57,7 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     /// <param name="right">The second numeric vector.</param>
     /// <returns>A numeric vector containing the element-wise sum.</returns>
     public static ReadOnlyNumericVector<T> operator +(ReadOnlyNumericVector<T> left, ReadOnlyNumericVector<T> right)
-    {
-        return new(left._vector + right._vector);
-    }
+        => new(left._vector + right._vector);
 
     /// <summary>
     /// Subtracts two numeric vectors.
@@ -68,9 +66,7 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     /// <param name="right">The second numeric vector.</param>
     /// <returns>A numeric vector containing the element-wise difference.</returns>
     public static ReadOnlyNumericVector<T> operator -(ReadOnlyNumericVector<T> left, ReadOnlyNumericVector<T> right)
-    {
-        return new(left._vector - right._vector);
-    }
+        => new(left._vector - right._vector);
 
     /// <summary>
     /// Multiplies a numeric vector by a scalar.
@@ -79,9 +75,7 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     /// <param name="scalar">The scalar value.</param>
     /// <returns>A numeric vector containing the multiplied values.</returns>
     public static ReadOnlyNumericVector<T> operator *(ReadOnlyNumericVector<T> vector, T scalar)
-    {
-        return new(vector._vector * scalar);
-    }
+        => new(vector._vector * scalar);
 
     /// <summary>
     /// Multiplies a numeric vector by a scalar.
@@ -90,9 +84,7 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     /// <param name="scalar">The scalar value.</param>
     /// <returns>A numeric vector containing the multiplied values.</returns>
     public static ReadOnlyNumericVector<T> operator *(T scalar, ReadOnlyNumericVector<T> vector)
-    {
-        return new(scalar * vector._vector);
-    }
+        => new(scalar * vector._vector);
 
     /// <summary>
     /// Divides a numeric vector by a scalar.
@@ -101,9 +93,7 @@ public class ReadOnlyNumericVector<T> : NumericVectorBase<T>
     /// <param name="scalar">The scalar value.</param>
     /// <returns>A numeric vector containing the divided values.</returns>
     public static ReadOnlyNumericVector<T> operator /(ReadOnlyNumericVector<T> vector, T scalar)
-    {
-        return new(vector._vector / scalar);
-    }
+        => new(vector._vector / scalar);
 
     internal ReadOnlyNumericVector<T> Clone()
     {

@@ -34,6 +34,12 @@ public class NumericVector<T> : ReadOnlyNumericVector<T>
     {
     }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NumericVector{T}"/> class
+    /// with the specified number of dimensions and initial value.
+    /// </summary>
+    /// <param name="dimensions">The number of dimensions.</param>
+    /// <param name="initialValue">The initial value assigned to each element.</param>
     public NumericVector(int dimensions, T initialValue)
         : base(dimensions, initialValue)
     {
@@ -61,7 +67,7 @@ public class NumericVector<T> : ReadOnlyNumericVector<T>
     /// </summary>
     /// <param name="index">The zero-based index of the element.</param>
     /// <returns>The element at the specified index.</returns>
-    public override T this[int index]
+    public new T this[int index]
     {
         get => _vector[index];
         set => _vector[index] = value;
@@ -74,9 +80,7 @@ public class NumericVector<T> : ReadOnlyNumericVector<T>
     /// <param name="right">The second numeric vector.</param>
     /// <returns>A numeric vector containing the element-wise sum.</returns>
     public static NumericVector<T> operator +(NumericVector<T> left, NumericVector<T> right)
-    {
-        return new(left._vector + right._vector);
-    }
+        => new(left._vector + right._vector);
 
     /// <summary>
     /// Multiplies a numeric vector by a scalar.
@@ -85,9 +89,7 @@ public class NumericVector<T> : ReadOnlyNumericVector<T>
     /// <param name="scalar">The scalar value.</param>
     /// <returns>A numeric vector containing the multiplied values.</returns>
     public static NumericVector<T> operator *(NumericVector<T> vector, T scalar)
-    {
-        return new(vector._vector * scalar);
-    }
+        => new(vector._vector * scalar);
 
     /// <summary>
     /// Multiplies a numeric vector by a scalar.
@@ -96,9 +98,7 @@ public class NumericVector<T> : ReadOnlyNumericVector<T>
     /// <param name="scalar">The scalar value.</param>
     /// <returns>A numeric vector containing the multiplied values.</returns>
     public static NumericVector<T> operator *(T scalar, NumericVector<T> vector)
-    {
-        return new(scalar * vector._vector);
-    }
+        => new(scalar * vector._vector);
 
     /// <summary>
     /// Divides a numeric vector by a scalar.
@@ -107,7 +107,5 @@ public class NumericVector<T> : ReadOnlyNumericVector<T>
     /// <param name="scalar">The scalar value.</param>
     /// <returns>A numeric vector containing the divided values.</returns>
     public static NumericVector<T> operator /(NumericVector<T> vector, T scalar)
-    {
-        return new(vector._vector / scalar);
-    }
+        => new(vector._vector / scalar);
 }

@@ -1,9 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿// <copyright file="MathExtension.cs" company="Alexander Täschner">
+// Copyright (c) Alexander Täschner. All rights reserved.
+// </copyright>
 
 namespace NumericsLab;
 
+/// <summary>
+/// Provides extension methods for mathematical operations.
+/// </summary>
 public static class MathExtension
 {
     extension(System.Math)
