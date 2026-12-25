@@ -1,4 +1,4 @@
-﻿using NumericsLab;
+﻿using NumericsLab.Differentiation;
 using Xunit;
 
 namespace NumericsLab.Tests;

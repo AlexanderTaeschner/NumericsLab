@@ -4,7 +4,7 @@
 
 using NumericsLab.Internals;
 
-namespace NumericsLab;
+namespace NumericsLab.Differentiation;
 
 /// <summary>
 /// Provides methods for numerical differentiation of one-dimensional functions.
