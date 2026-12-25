@@ -58,4 +58,24 @@ internal static class MyMath
     /// </returns>
     [MethodImpl(MethodImplOptions.NoOptimization)]
     public static bool IsFinite(double value) => (value - value).Equals(0.0);
+
+    /// <summary>
+    /// Calculate 2 raised to the power of exponent.
+    /// </summary>
+    /// <param name="exponent">The exponent of the exponentiation.</param>
+    /// <returns>2 raised to the power of exponent.</returns>
+    public static int Pow2(int exponent)
+    {
+        int result = 1;
+
+        // If exponent = 0 => result = 1,
+        // otherwise shift the 1 exponent times to the left, each time
+        // resulting in a multiplication with two.
+        for (int j = 1; j <= exponent; j++)
+        {
+            result <<= 1;
+        }
+
+        return result;
+    }
 }
